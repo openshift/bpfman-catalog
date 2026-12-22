@@ -1,0 +1,16 @@
+apiVersion: appstudio.redhat.com/v1alpha1
+kind: Release
+metadata:
+  name: release-bpfman-0-6-1-0
+  namespace: ocp-bpfman-tenant
+  labels:
+    release.appstudio.openshift.io/author: 'frobware'
+spec:
+  releasePlan: bpfman-zstream
+  snapshot: bpfman-zstream-20261221-161819-000
+  data:
+    releaseNotes:
+      type: RHSA
+      cves:
+        - key: CVE-2026-154903  # gitleaks:allow (CVE identifier)
+          component: bpfman-operator-zstream
