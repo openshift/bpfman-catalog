@@ -12,6 +12,11 @@ entries:
     name: stable
     entries:
       - name: bpfman-operator.v0.6.0
+      - name: bpfman-operator.v0.6.1
+        replaces: bpfman-operator.v0.6.0
   - schema: olm.bundle
     image: registry.redhat.io/bpfman/bpfman-operator-bundle@sha256:785c2c96a663674b14c036e211b21accb86dc31b039f77645c9c82f75f7487cc
     name: bpfman-operator.v0.6.0
+  - schema: olm.bundle
+    image: registry.redhat.io/bpfman/bpfman-operator-bundle@sha256:0d8993d0ab3a29b9571130716868d84a61ef498f696976de3bd55fe7772b07a6
+    name: bpfman-operator.v0.6.1
