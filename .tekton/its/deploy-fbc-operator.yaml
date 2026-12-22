@@ -896,6 +896,8 @@ spec:
               echo "[ERROR] Timed out waiting for security-profiles-operator to become ready"
               exit 1
           - name: run-tests
+            # Bound the entire step, including setup, suite cleanup and lifecycle tests.
+            timeout: 90m
             image: quay.io/konflux-ci/konflux-test:v1.5.3@sha256:727cb3a1ef7dbb66df16dfa6fc850b292386730bbc962329d37f84553d61b5cd
             computeResources:
               limits:
@@ -929,8 +931,19 @@ spec:
 
               cd /tmp/bpfman-operator
 
-              echo "[INFO] Running integration tests"
-              make test-integration-openshift 2>&1 | tee "$(workspaces.shared-data.path)/integration-test-output.log"
+              # The OpenShift examples share the cluster-scoped bpfman-secure
+              # SELinux profile. Run each top-level test in its own process so
+              # TestMain removes its pods before the next test deletes the profile.
+              (
+                cd test/integration
+                export USE_EXISTING_CLUSTER=true SKIP_BPFMAN_DEPLOY=true
+                go test -c -race -tags=integration_tests -o /tmp/integration.test .
+                tests=$(/tmp/integration.test -test.list '^Test' | grep -E '^Test[[:alnum:]_]+$')
+                while read -r test_name; do
+                  echo "[INFO] Running ${test_name}"
+                  /tmp/integration.test -test.v -test.timeout=20m -test.run "^${test_name}$"
+                done <<< "$tests"
+              ) 2>&1 | tee "$(workspaces.shared-data.path)/integration-test-output.log"
 
               echo "[INFO] Running lifecycle tests"
               make test-lifecycle-local 2>&1 | tee "$(workspaces.shared-data.path)/lifecycle-test-output.log"
