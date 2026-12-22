@@ -848,7 +848,8 @@ spec:
               #!/usr/bin/env bash
               set -euo pipefail
 
-              SPO_NS="security-profiles-operator"
+              # The SelinuxProfile conversion webhook points to this namespace.
+              SPO_NS="openshift-security-profiles"
 
               echo "[INFO] Creating namespace ${SPO_NS}"
               oc create namespace "$SPO_NS" 2>/dev/null || true
@@ -905,6 +906,9 @@ spec:
             env:
               - name: KUBECONFIG
                 value: "/credentials/kubeconfig"
+              # Both Make targets use the existing cluster and need no local engine.
+              - name: OCI_BIN
+                value: "docker"
               - name: BPFMAN_OPERATOR_REPO
                 value: "$(params.bpfmanOperatorRepo)"
               - name: BPFMAN_OPERATOR_REVISION
@@ -985,6 +989,8 @@ spec:
               #!/bin/bash
               ls -la /workspace
           - name: push-artifacts
+            # A diagnostic upload failure should preserve the test outcome.
+            onError: continue
             ref:
               resolver: git
               params:
